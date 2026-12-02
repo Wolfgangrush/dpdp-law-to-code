@@ -281,7 +281,11 @@ def test_sec9_4_exemption_not_applicable():
 
 
 def test_sec9_4_master_short_circuits():
-    """Master returns compliant=True immediately when class-exempted, regardless of other violations."""
+    """Exempted class skips 9(1) and 9(3), but 9(2) always applies.
+
+    Lawyer-confirmed 2026-12-01: Sec 9(4) exempts a class only from
+    sub-section (1) and/or (3) — never from sub-section (2).
+    """
     record = ChildRecord(
         data_principal_age=10,
         has_verifiable_parental_consent=False,
@@ -291,8 +295,9 @@ def test_sec9_4_master_short_circuits():
         is_class_exempted_by_notification=True,
     )
     r = check_child_processing(record)
-    assert r.compliant is True
-    assert "Sec 9(4)" in r.section
+    assert r.compliant is False
+    sub_sections = {sr.section for sr in r.sub_results}
+    assert "Sec 9(2)" in sub_sections
 
 
 # ═══════════════════════════════════════════════════════════════════════════

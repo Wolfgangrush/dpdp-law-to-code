@@ -113,7 +113,10 @@ pip install dpdp-law-to-code
   "is_limited_to_specified_purpose": true,
   "is_withdrawable_easily": true,
   "is_pre_checked": false,
-  "is_bundled_with_unrelated_terms": false
+  "is_bundled_with_unrelated_terms": false,
+  "request_in_clear_plain_language": true,
+  "has_eighth_schedule_language_option": true,
+  "dpo_contact_provided": true
 }
 ```
 
@@ -185,6 +188,9 @@ result = check_consent(ConsentRecord(
     is_withdrawable_easily=True,
     is_pre_checked=False,
     is_bundled_with_unrelated_terms=False,
+    request_in_clear_plain_language=True,
+    has_eighth_schedule_language_option=True,
+    dpo_contact_provided=True,
 ))
 
 print(result.compliant, result.section, result.citation)

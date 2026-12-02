@@ -365,7 +365,8 @@ def check_legitimate_use(record: LegitimateUseRecord) -> ComplianceResult:
     if case == LegitimateUseCase.STATE_SUBSIDY_BENEFIT_SERVICE_LICENSE:
         return check_sec_7_b(
             is_state_function=record.is_state_function,
-            # PROPOSED FIELDS: has_prior_consent_for_state_subsidy, data_from_notified_database — default False
+            has_prior_consent=record.has_prior_consent_for_state_subsidy,
+            data_from_notified_database=record.data_from_notified_database,
         )
 
     if (
@@ -397,20 +398,18 @@ def check_legitimate_use(record: LegitimateUseRecord) -> ComplianceResult:
 
     if case == LegitimateUseCase.EPIDEMIC_PUBLIC_HEALTH_EMERGENCY:
         return check_sec_7_g(
-            # PROPOSED FIELD: is_government_health_measure — default False until field added
-            is_government_health_measure=False,
+            is_government_health_measure=record.is_government_health_measure,
         )
 
     if case == LegitimateUseCase.DISASTER_OR_BREAKDOWN_OF_PUBLIC_ORDER:
         return check_sec_7_h(
-            # PROPOSED FIELD: is_government_disaster_measure — default False until field added
-            is_government_disaster_measure=False,
+            is_government_disaster_measure=record.is_government_disaster_measure,
         )
 
     if case == LegitimateUseCase.EMPLOYMENT_PURPOSES:
         return check_sec_7_i(
             is_employment_related=record.is_employment_related,
-            # PROPOSED FIELD: is_employer_employee_relationship — defaults False (narrow construction)
+            is_employer_employee_relationship=record.is_employer_employee_relationship,
         )
 
     return ComplianceResult(

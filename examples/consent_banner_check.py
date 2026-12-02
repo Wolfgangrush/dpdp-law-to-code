@@ -6,6 +6,13 @@ Run:
 
 from __future__ import annotations
 
+import os
+import sys
+
+# When run from the source tree, the repo root (the parent of this examples/
+# directory) holds the `dpdp` package, so put it on sys.path for the import.
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 from dpdp.consent import check_consent
 from dpdp.types import ConsentRecord
 
@@ -43,6 +50,9 @@ def main() -> None:
         is_withdrawable_easily=True,
         is_pre_checked=False,
         is_bundled_with_unrelated_terms=False,
+        request_in_clear_plain_language=True,
+        has_eighth_schedule_language_option=True,
+        dpo_contact_provided=True,
     )
 
     print("Scenario B — DPDP-compliant granular banner:")

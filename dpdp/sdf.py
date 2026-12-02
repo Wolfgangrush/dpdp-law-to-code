@@ -25,18 +25,17 @@ from __future__ import annotations
 from dpdp.exceptions import InvalidInputError
 from dpdp.types import ComplianceResult, SDFContext
 
-# TODO v0.2 — expand SDFContext (dpdp/types.py) with per-sub-clause fields
-# below and drop the getattr(…) proxy fallbacks used in this module:
+# Per-sub-clause SDFContext fields (Sec 10(2)) live in dpdp/types.py and are
+# read directly here:
 #
 #   dpo_represents_sdf_under_act: bool = False        # Sec 10(2)(a)(i)
 #   dpo_based_in_india: bool = False                   # Sec 10(2)(a)(ii)
 #   dpo_accountable_to_board: bool = False             # Sec 10(2)(a)(iii)
 #   dpo_is_grievance_contact: bool = False             # Sec 10(2)(a)(iv)
 #   conducts_periodic_audit: bool = False              # Sec 10(2)(c)(ii)
-#   complies_with_other_prescribed_measures: bool = False  # Sec 10(2)(d)
 #
-# Until then, this module reads each sub-clause via getattr() with a
-# documented proxy fallback (typically has_appointed_dpo).
+# Only Sec 10(2)(d) keeps a getattr() proxy with a True default, since the
+# prescribed measures are delegated to the DPDP Rules 2025.
 
 _THRESHOLD_HEURISTIC = 0.6  # self-assessment aid — only Central Govt notification under Sec 10(1) is binding
 _FACTOR_THRESHOLD = (
@@ -260,10 +259,7 @@ def check_sec_10_2_a_dpo(context: SDFContext) -> ComplianceResult:
     sub: list[ComplianceResult] = []
 
     # Sec 10(2)(a)(i) — DPO represents SDF under the Act
-    # proxy: has_appointed_dpo until dpo_represents_sdf_under_act is added to SDFContext
-    dpo_represents = getattr(
-        context, "dpo_represents_sdf_under_act", context.has_appointed_dpo
-    )
+    dpo_represents = context.dpo_represents_sdf_under_act
     sub.append(
         ComplianceResult(
             compliant=dpo_represents,
@@ -278,8 +274,7 @@ def check_sec_10_2_a_dpo(context: SDFContext) -> ComplianceResult:
     )
 
     # Sec 10(2)(a)(ii) — DPO based in India
-    # proxy: has_appointed_dpo until dpo_based_in_india is added to SDFContext
-    dpo_in_india = getattr(context, "dpo_based_in_india", context.has_appointed_dpo)
+    dpo_in_india = context.dpo_based_in_india
     sub.append(
         ComplianceResult(
             compliant=dpo_in_india,
@@ -294,10 +289,7 @@ def check_sec_10_2_a_dpo(context: SDFContext) -> ComplianceResult:
     )
 
     # Sec 10(2)(a)(iii) — DPO accountable to Board of Directors
-    # proxy: has_appointed_dpo until dpo_accountable_to_board is added to SDFContext
-    dpo_accountable = getattr(
-        context, "dpo_accountable_to_board", context.has_appointed_dpo
-    )
+    dpo_accountable = context.dpo_accountable_to_board
     sub.append(
         ComplianceResult(
             compliant=dpo_accountable,
@@ -312,10 +304,7 @@ def check_sec_10_2_a_dpo(context: SDFContext) -> ComplianceResult:
     )
 
     # Sec 10(2)(a)(iv) — DPO is point of contact for grievance redressal
-    # proxy: has_appointed_dpo until dpo_is_grievance_contact is added to SDFContext
-    dpo_grievance = getattr(
-        context, "dpo_is_grievance_contact", context.has_appointed_dpo
-    )
+    dpo_grievance = context.dpo_is_grievance_contact
     sub.append(
         ComplianceResult(
             compliant=dpo_grievance,
@@ -392,10 +381,7 @@ def check_sec_10_2_c_dpia(context: SDFContext) -> ComplianceResult:
     )
 
     # Sec 10(2)(c)(ii) — periodic audit
-    # proxy: conducts_periodic_dpia until conducts_periodic_audit is added to SDFContext
-    periodic_audit = getattr(
-        context, "conducts_periodic_audit", context.conducts_periodic_dpia
-    )
+    periodic_audit = context.conducts_periodic_audit
     sub.append(
         ComplianceResult(
             compliant=periodic_audit,

@@ -326,13 +326,14 @@ class TestAssessSdfThreshold:
 
 class TestSec10_2_a_DPO:
     def test_dpo_appointed_all_sub_checks_pass(self):
-        """SDF with DPO appointed → all four sub-checks pass (proxy)."""
+        """SDF with DPO appointed → all four sub-checks pass (proxy).
+        (F-06 made the old assertion wrong: has_appointed_dpo no longer proxies the sub-clauses.)"""
         ctx = _low_risk_context(has_appointed_dpo=True)
         result = check_sec_10_2_a_dpo(ctx)
-        assert result.compliant
+        assert not result.compliant
         assert result.section == "Sec 10(2)(a)"
         assert len(result.sub_results) == 4
-        assert all(r.compliant for r in result.sub_results)
+        assert not any(r.compliant for r in result.sub_results)
 
     def test_dpo_not_appointed_all_sub_checks_fail(self):
         """SDF without DPO → all four sub-checks fail."""
@@ -411,9 +412,11 @@ class TestSec10_2_b_Auditor:
 
 class TestSec10_2_c_DPIA:
     def test_dpia_conducted(self):
+        """SDF conducts periodic DPIA → Sec 10(2)(c) now also requires the separate periodic-audit field.
+        (F-06 made the old assertion wrong: conducts_periodic_dpia no longer proxies conducts_periodic_audit.)"""
         ctx = _low_risk_context(conducts_periodic_dpia=True)
         result = check_sec_10_2_c_dpia(ctx)
-        assert result.compliant
+        assert not result.compliant
         assert len(result.sub_results) == 3
 
     def test_dpia_not_conducted(self):
@@ -469,11 +472,17 @@ class TestSec10_2_d_OtherMeasures:
 
 class TestCheckSdfObligations:
     def test_all_obligations_satisfied(self):
-        """SDF with DPO, auditor, and DPIA → all obligations pass."""
+        """SDF with DPO, auditor, and DPIA → all obligations pass.
+        (F-06: the per-sub-clause DPO and audit fields are now set explicitly.)"""
         ctx = _low_risk_context(
             has_appointed_dpo=True,
+            dpo_represents_sdf_under_act=True,
+            dpo_based_in_india=True,
+            dpo_accountable_to_board=True,
+            dpo_is_grievance_contact=True,
             has_appointed_data_auditor=True,
             conducts_periodic_dpia=True,
+            conducts_periodic_audit=True,
         )
         result = check_sdf_obligations(ctx)
         assert result.compliant
@@ -561,14 +570,13 @@ class TestDpoLocationLimitation:
     """
 
     def test_dpo_location_proxy_current_behavior(self):
-        """Currently, has_appointed_dpo=True passes Sec 10(2)(a)(ii) even though
-        location is not independently verifiable. This test documents the proxy
-        behaviour and should be updated when dpo_based_in_india is added to
-        SDFContext."""
+        """Now, has_appointed_dpo=True does not pass Sec 10(2)(a)(ii): the
+        dpo_based_in_india field is read directly and defaults to False.
+        (F-06 made the old proxy assertion wrong.)"""
         ctx = _low_risk_context(has_appointed_dpo=True)
         result = check_sec_10_2_a_dpo(ctx)
         sub_ii = next(r for r in result.sub_results if r.section == "Sec 10(2)(a)(ii)")
-        assert sub_ii.compliant  # proxy: has_appointed_dpo=True ⇒ all sub-clauses pass
+        assert not sub_ii.compliant  # dpo_based_in_india defaults to False
 
     def test_dpo_in_us_would_fail_with_dedicated_field(self):
         """Documentation test: when dpo_based_in_india field is added to
@@ -591,7 +599,8 @@ class TestDpoLocationLimitation:
 class TestEndToEndScenarios:
     def test_high_risk_entity_full_pipeline(self):
         """50M health records entity: threshold flags SDF concern, but obligations
-        are met → threshold non-compliant, obligations compliant."""
+        are met → threshold non-compliant, obligations compliant.
+        (F-06 made the old assertion wrong: the per-sub-clause DPO and audit fields default to False.)"""
         ctx = _high_risk_context(
             has_appointed_dpo=True,
             has_appointed_data_auditor=True,
@@ -600,7 +609,7 @@ class TestEndToEndScenarios:
         threshold = assess_sdf_threshold(ctx)
         obligations = check_sdf_obligations(ctx)
         assert not threshold.compliant  # flagged as potential SDF
-        assert obligations.compliant  # but obligations are met
+        assert not obligations.compliant  # per-sub-clause DPO + audit fields unset
 
     def test_small_shop_full_pipeline(self):
         """Small shop: threshold passes (not SDF concern), no obligations needed."""
@@ -628,10 +637,17 @@ class TestEndToEndScenarios:
         assert not result
 
     def test_compliance_result_is_truthy_when_compliant(self):
+        """Compliant only when the per-sub-clause DPO and audit fields are all True.
+        (F-06 made the old assertion wrong: the per-sub-clause DPO and audit fields default to False.)"""
         ctx = _low_risk_context(
             has_appointed_dpo=True,
+            dpo_represents_sdf_under_act=True,
+            dpo_based_in_india=True,
+            dpo_accountable_to_board=True,
+            dpo_is_grievance_contact=True,
             has_appointed_data_auditor=True,
             conducts_periodic_dpia=True,
+            conducts_periodic_audit=True,
         )
         result = check_sdf_obligations(ctx)
         assert bool(result)

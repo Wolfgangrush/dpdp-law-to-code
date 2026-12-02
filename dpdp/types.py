@@ -118,6 +118,15 @@ class LegitimateUseRecord:
     is_employment_related: bool = False
     threatens_life_or_health: bool = False
     has_other_lawful_basis: bool = True
+    # Sec 7(b) — state subsidy / benefit / service / certificate / licence / permit
+    has_prior_consent_for_state_subsidy: bool = False
+    data_from_notified_database: bool = False
+    # Sec 7(g) — epidemic / outbreak / public health threat
+    is_government_health_measure: bool = False
+    # Sec 7(h) — disaster / breakdown of public order
+    is_government_disaster_measure: bool = False
+    # Sec 7(i) — employment purposes
+    is_employer_employee_relationship: bool = False
 
 
 # ─── Sec 8 — Data Fiduciary obligations ────────────────────────────────
@@ -191,6 +200,13 @@ class SDFContext:
     has_appointed_dpo: bool = False
     has_appointed_data_auditor: bool = False
     conducts_periodic_dpia: bool = False
+    # Sec 10(2)(a) — per-sub-clause DPO fields
+    dpo_represents_sdf_under_act: bool = False
+    dpo_based_in_india: bool = False
+    dpo_accountable_to_board: bool = False
+    dpo_is_grievance_contact: bool = False
+    # Sec 10(2)(c) — periodic audit
+    conducts_periodic_audit: bool = False
 
 
 # ─── Sec 11–14 — Data Principal Rights ─────────────────────────────────

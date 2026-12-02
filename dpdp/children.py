@@ -234,6 +234,14 @@ def check_child_processing(
 
     is_child = record.data_principal_age < 18
     if not is_child:
+        # Sec 9(1) proviso has no age limit: a person with disability who has
+        # a lawful guardian needs verifiable guardian consent even at 18+.
+        if is_person_with_disability and has_lawful_guardian:
+            return check_disability_proviso(
+                record,
+                is_person_with_disability=True,
+                has_lawful_guardian=True,
+            )
         return ComplianceResult(
             compliant=True,
             section="Sec 9",
@@ -241,17 +249,12 @@ def check_child_processing(
             citation="DPDP Act 2023, Sec 9",
         )
 
-    if record.is_class_exempted_by_notification:
-        return ComplianceResult(
-            compliant=True,
-            section="Sec 9(4)",
-            reason="processing falls within Central Govt exemption notification under Sec 9(4)",
-            citation="DPDP Act 2023, Sec 9(4)",
-        )
-
     sub: list[ComplianceResult] = []
 
-    sub.append(check_parental_consent(record))
+    # Sec 9(4): a class-exempted Data Fiduciary is exempt from Sec 9(1)
+    # parental consent — but never from Sec 9(2), which always applies.
+    if not record.is_class_exempted_by_notification:
+        sub.append(check_parental_consent(record))
 
     sub.append(
         check_disability_proviso(
@@ -265,8 +268,10 @@ def check_child_processing(
 
     # Sec 9(5) lowered-age exemption overrides 9(3) if applicable
     if not age_lowered_by_notification:
-        sub.append(check_tracking_prohibition(record))
-        sub.append(check_targeted_ads_prohibition(record))
+        # Sec 9(4): class exemption also skips the 9(3) checks
+        if not record.is_class_exempted_by_notification:
+            sub.append(check_tracking_prohibition(record))
+            sub.append(check_targeted_ads_prohibition(record))
     else:
         sub.append(
             check_age_threshold_exemption(
