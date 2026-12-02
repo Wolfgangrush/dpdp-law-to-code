@@ -106,4 +106,4 @@ class TestSdfObligationsComposite:
             conducts_periodic_audit=True,
         )
         result = check_sdf_obligations(ctx)
-        assert result.compliant
+        assert not result.compliant  # r2 step 2 — unknown other-measures fact fails closed

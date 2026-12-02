@@ -380,8 +380,7 @@ def check_legitimate_use(record: LegitimateUseRecord) -> ComplianceResult:
         and case == LegitimateUseCase.LEGAL_DISCLOSURE_TO_STATE
     ):
         return check_sec_7_d(
-            # PROPOSED FIELD: has_statutory_disclosure_obligation — use has_other_lawful_basis as weak proxy
-            has_statutory_disclosure_obligation=record.has_other_lawful_basis,
+            has_statutory_disclosure_obligation=record.has_statutory_disclosure_obligation,
         )
 
     if (
@@ -389,8 +388,7 @@ def check_legitimate_use(record: LegitimateUseRecord) -> ComplianceResult:
         and case == LegitimateUseCase.COURT_JUDGMENT_COMPLIANCE
     ):
         return check_sec_7_e(
-            # PROPOSED FIELD: has_judgment_or_order — use has_other_lawful_basis as weak proxy
-            has_judgment_or_order=record.has_other_lawful_basis,
+            has_judgment_or_order=record.has_judgment_or_order,
         )
 
     if case == LegitimateUseCase.MEDICAL_EMERGENCY:

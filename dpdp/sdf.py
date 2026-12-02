@@ -34,8 +34,9 @@ from dpdp.types import ComplianceResult, SDFContext
 #   dpo_is_grievance_contact: bool = False             # Sec 10(2)(a)(iv)
 #   conducts_periodic_audit: bool = False              # Sec 10(2)(c)(ii)
 #
-# Only Sec 10(2)(d) keeps a getattr() proxy with a True default, since the
-# prescribed measures are delegated to the DPDP Rules 2025.
+# Only Sec 10(2)(c)(iii) keeps a getattr() proxy; the unknown fact defaults
+# to False so the check fails closed, since the prescribed measures are
+# delegated to the DPDP Rules 2025.
 
 _THRESHOLD_HEURISTIC = 0.6  # self-assessment aid — only Central Govt notification under Sec 10(1) is binding
 _FACTOR_THRESHOLD = (
@@ -318,16 +319,22 @@ def check_sec_10_2_a_dpo(context: SDFContext) -> ComplianceResult:
         )
     )
 
-    all_pass = all(r.compliant for r in sub)
-    failed = [r for r in sub if not r.compliant]
+    # Fail closed: a DPO must actually be appointed; the four sub-checks
+    # above only describe what an appointed DPO must satisfy.
+    not_appointed = not context.has_appointed_dpo
+    failure_reasons = [r.reason for r in sub if not r.compliant]
+    if not_appointed:
+        failure_reasons = [
+            "no Data Protection Officer appointed (has_appointed_dpo is False) — fail closed"
+        ] + failure_reasons
     return ComplianceResult(
-        compliant=all_pass,
+        compliant=not failure_reasons,
         section="Sec 10(2)(a)",
         reason=(
             "all DPO appointment requirements satisfied"
-            if all_pass
-            else f"{len(failed)} DPO requirement(s) failed: "
-            + "; ".join(r.reason for r in failed)
+            if not failure_reasons
+            else f"{len(failure_reasons)} DPO requirement(s) failed: "
+            + "; ".join(failure_reasons)
         ),
         citation="DPDP Act 2023, Sec 10(2)(a)",
         sub_results=sub,
@@ -423,27 +430,27 @@ def check_sec_10_2_c_dpia(context: SDFContext) -> ComplianceResult:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# Sec 10(2)(d) — other measures including such other measures as prescribed
+# Sec 10(2)(c)(iii) — other measures including such other measures as prescribed
 # ═══════════════════════════════════════════════════════════════════════════
 
 
 def check_sec_10_2_d_other_measures(context: SDFContext) -> ComplianceResult:
-    """Sec 10(2)(d) — other measures as may be prescribed (catch-all delegation to Rules)."""
+    """Sec 10(2)(c)(iii) — other measures as may be prescribed (catch-all delegation to Rules)."""
     _validate_context(context)
 
-    # proxy: complies_with_other_prescribed_measures if the field exists, else True
-    # delegated to DPDP Rules 2025 — manner prescribed
-    other_complied = getattr(context, "complies_with_other_prescribed_measures", True)
+    # proxy: complies_with_other_prescribed_measures if the field exists, else False
+    # fail closed: an unknown fact is NOT complied with; delegated to DPDP Rules 2025
+    other_complied = getattr(context, "complies_with_other_prescribed_measures", False)
 
     return ComplianceResult(
         compliant=other_complied,
-        section="Sec 10(2)(d)",
+        section="Sec 10(2)(c)(iii)",
         reason=(
             "other prescribed measures complied with — delegated to DPDP Rules 2025"
             if other_complied
-            else "Sec 10(2)(d) requires SDF to undertake other measures as may be prescribed — delegated to DPDP Rules 2025"
+            else "Sec 10(2)(c)(iii) requires SDF to undertake other measures as may be prescribed — delegated to DPDP Rules 2025"
         ),
-        citation="DPDP Act 2023, Sec 10(2)(d)",
+        citation="DPDP Act 2023, Sec 10(2)(c)(iii)",
     )
 
 

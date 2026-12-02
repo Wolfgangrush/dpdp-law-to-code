@@ -118,6 +118,10 @@ class LegitimateUseRecord:
     is_employment_related: bool = False
     threatens_life_or_health: bool = False
     has_other_lawful_basis: bool = True
+    # Sec 7(d) — legal disclosure to State under statutory obligation
+    has_statutory_disclosure_obligation: bool = False
+    # Sec 7(e) — compliance with a court judgment or order
+    has_judgment_or_order: bool = False
     # Sec 7(b) — state subsidy / benefit / service / certificate / licence / permit
     has_prior_consent_for_state_subsidy: bool = False
     data_from_notified_database: bool = False

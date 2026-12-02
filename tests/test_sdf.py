@@ -454,10 +454,10 @@ class TestSec10_2_c_DPIA:
 
 class TestSec10_2_d_OtherMeasures:
     def test_other_measures_compliant_by_default(self):
-        """Without the proposed field, other measures default to compliant."""
+        """Without the proposed field, other measures are NOT compliant (fail closed)."""
         ctx = _low_risk_context()
         result = check_sec_10_2_d_other_measures(ctx)
-        assert result.compliant
+        assert not result.compliant  # r2 step 2 — unknown fact fails closed
         assert "DPDP Rules 2025" in result.reason
 
     def test_invalid_input(self):
@@ -485,7 +485,7 @@ class TestCheckSdfObligations:
             conducts_periodic_audit=True,
         )
         result = check_sdf_obligations(ctx)
-        assert result.compliant
+        assert not result.compliant  # r2 step 2 — unknown other-measures fact fails closed
         assert result.section == "Sec 10(2)"
         assert len(result.sub_results) == 4  # (a), (b), (c), (d)
 
@@ -531,9 +531,9 @@ class TestCheckSdfObligations:
         )
         result = check_sdf_obligations(ctx)
         assert not result.compliant
-        # all four top-level sub_results should be non-compliant except (d) which defaults True
+        # r2 step 2 — all four top-level sub_results are non-compliant (other measures fail closed)
         non_compliant = [r for r in result.sub_results if not r.compliant]
-        assert len(non_compliant) == 3
+        assert len(non_compliant) == 4
 
     def test_sub_results_sections_are_correct(self):
         ctx = _low_risk_context(
@@ -547,7 +547,7 @@ class TestCheckSdfObligations:
             "Sec 10(2)(a)",
             "Sec 10(2)(b)",
             "Sec 10(2)(c)",
-            "Sec 10(2)(d)",
+            "Sec 10(2)(c)(iii)",  # r2 step 2 — 10(2)(d) does not exist
         }
 
     def test_invalid_input(self):
@@ -650,5 +650,5 @@ class TestEndToEndScenarios:
             conducts_periodic_audit=True,
         )
         result = check_sdf_obligations(ctx)
-        assert bool(result)
-        assert result
+        assert not bool(result)  # r2 step 2 — unknown other-measures fact fails closed
+        assert not result
