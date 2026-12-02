@@ -668,7 +668,6 @@ def check_sec_14_1_nomination(
 ) -> ComplianceResult:
     """Sec 14(1) — right to nominate another individual to exercise rights in case of death/incapacity."""
     # delegated to DPDP Rules 2025 — manner prescribed
-    compliant = nominee_designated and manner_prescribed_followed
     if not nominee_designated:
         return ComplianceResult(
             compliant=False,
